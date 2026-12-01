@@ -1644,7 +1644,7 @@ def render_reel(job, out_dir):
     if job.get("tts") and os.environ.get("FAL_KEY"):
         try:
             p = os.path.join(tmp, "voice_fal.mp3")
-            starts = word_starts(fal_tts(" ".join(s.get("caption", "") for s in scenes), job["tts"], p))
+            starts = word_starts(fal_tts(" ".join(str(s.get("say") or s.get("caption") or "") for s in scenes), job["tts"], p))
             audio = p
             print("tts: fal ok, words with time:", len(starts))
         except Exception as e:  # noqa: BLE001
@@ -1654,7 +1654,7 @@ def render_reel(job, out_dir):
         g = job["gtts"] if isinstance(job.get("gtts"), dict) else {}
         try:
             p = os.path.join(tmp, "voice_g.mp3")
-            google_tts(" ".join(s.get("caption", "") for s in scenes),
+            google_tts(" ".join(str(s.get("say") or s.get("caption") or "") for s in scenes),
                        {"model": "google:" + str(g.get("voice") or "ru-RU-Wavenet-D"),
                         "body": {"speakingRate": float(g.get("rate") or 1.05)}}, p)
             audio = p
